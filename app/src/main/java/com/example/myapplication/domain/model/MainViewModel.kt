@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.myapplication.common.Validation
 import com.example.myapplication.data.local.AppDatabase
 import com.example.myapplication.data.local.entity.VisitorEntity
 import com.example.myapplication.ui.list.VisitorValidation
@@ -31,9 +32,10 @@ class MainViewModel(private val database: AppDatabase) : ViewModel() {
     var currentUserId: String = "Admin"
 
     fun loginValidation(userid: String, pass: String): LoginValidation {
+
         return LoginValidation(
-            usernameError = if (userid.trim().isEmpty()) "Username required" else null,
-            passwordError = if (pass.isEmpty()) "Password required" else null
+            usernameError = Validation.validateName(userid),
+            passwordError = Validation.validatePassword(pass)
         )
     }
 
@@ -51,20 +53,14 @@ class MainViewModel(private val database: AppDatabase) : ViewModel() {
 
     fun validateAndSave(visitor: VisitorEntity): VisitorValidation {
         return VisitorValidation(
-            usernameError = if (visitor.name.trim().isEmpty()) "Username required" else null,
-            mobileNoError = if (visitor.mobile.trim().isEmpty()) "Mobile No required" else null,
-            emailError = if (visitor.email.trim().isEmpty()) "Email required" else null,
+            usernameError = Validation.validateName(visitor.name),
+            mobileNoError = Validation.validateMobile(visitor.mobile),
+            emailError = Validation.validateEmail(visitor.email),
             approverError = if (visitor.approverId.trim().isEmpty()) "User is required" else null,
             categoryError = if (visitor.categoryId.trim().isEmpty()) "Category required" else null,
-            dateError = if (visitor.appointmentDate.trim()
-                    .isEmpty()
-            ) "Appointment Date required" else null,
-            fromTimeError = if (visitor.fromTime.trim()
-                    .isBlank()
-            ) "From Time required" else null,
-            toTimeError = if (visitor.toTime.trim()
-                    .isBlank()
-            ) "To time required" else null
+            dateError = Validation.validateDate(visitor.appointmentDate),
+            fromTimeError = Validation.validateFromTime(visitor.fromTime),
+            toTimeError = Validation.validateFromTime(visitor.toTime),
         )
 
     }
